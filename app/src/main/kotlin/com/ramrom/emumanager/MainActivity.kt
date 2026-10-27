@@ -79,12 +79,19 @@ class MainActivity : ComponentActivity() {
         // Start, X, Y and the shoulders go to the screen here, before focus is involved: after going
         // back from another screen nothing holds focus yet, and Compose would never see them.
         if (event.action == android.view.KeyEvent.ACTION_DOWN && keys.dispatch(event.keyCode)) return true
+        // A screen that doesn't use one of these still eats it: Android's fallback turns an unhandled
+        // Y into Back (leaving the app from Home) and X into select. A and B keep their fallbacks.
+        if (event.keyCode in SCREEN_KEYS) return true
         return super.dispatchKeyEvent(event)
     }
 
     companion object {
         const val EXTRA_OPEN = "open"
         const val OPEN_IMPORT = "import"
+        private val SCREEN_KEYS = setOf(
+            android.view.KeyEvent.KEYCODE_BUTTON_X, android.view.KeyEvent.KEYCODE_BUTTON_Y, android.view.KeyEvent.KEYCODE_BUTTON_START,
+            android.view.KeyEvent.KEYCODE_BUTTON_L1, android.view.KeyEvent.KEYCODE_BUTTON_R1, android.view.KeyEvent.KEYCODE_BUTTON_L2, android.view.KeyEvent.KEYCODE_BUTTON_R2,
+        )
         private val CONFIRM_KEYS = setOf(android.view.KeyEvent.KEYCODE_BUTTON_A, android.view.KeyEvent.KEYCODE_DPAD_CENTER, android.view.KeyEvent.KEYCODE_ENTER, android.view.KeyEvent.KEYCODE_NUMPAD_ENTER)
     }
 

@@ -18,6 +18,8 @@
     <application
         android:name=".EmuApplication"
         android:label="RamROM Emu Manager"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:theme="@style/Theme.EmuManager">
         <activity
             android:name=".MainActivity"

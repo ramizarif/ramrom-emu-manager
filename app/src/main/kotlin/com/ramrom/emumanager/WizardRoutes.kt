@@ -111,6 +111,7 @@ fun GuidedRoute(run: ActiveRun, stepId: String, nav: Navigator) {
     }
 
     val pkg = copy.appId?.let(run.executor::launchPackageOf)
+    val elevated = (context.applicationContext as EmuApplication).access.mode.collectAsState().value == AccessMode.Elevated
     val goAway = { intent: Intent? ->
         scope.launch {
             // Elevated mode can allow the chip itself; limited mode falls back to a notification.
@@ -162,7 +163,8 @@ fun GuidedRoute(run: ActiveRun, stepId: String, nav: Navigator) {
         },
         onDidIt = { if (status.isSatisfied) advance() else scope.launch { run.runner.markGuidedDone(stepId) } },
         onSkip = { scope.launch { run.runner.skipStepForNow(stepId) }; advance() },
-        onAllowOverlay = if (canOverlay || copy.action == GuidedAction.None || copy.action == GuidedAction.RunNow) null
+        // Elevated mode allows the chip itself on the way out (goAway), so there's nothing to ask.
+        onAllowOverlay = if (canOverlay || elevated || copy.action == GuidedAction.None || copy.action == GuidedAction.RunNow) null
             else ({ context.tryStart(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))) }),
     )
 }

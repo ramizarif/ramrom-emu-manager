@@ -522,10 +522,10 @@
         "com.github.stenzek.duckstation"
       ],
       "source": {
-        "type": "official_page",
+        "type": "play_store",
         "repo": "",
         "assetRegex": "",
-        "url": "https://www.duckstation.org/android/",
+        "url": "https://play.google.com/store/apps/details?id=com.github.stenzek.duckstation",
         "note": ""
       },
       "minAndroid": 33,

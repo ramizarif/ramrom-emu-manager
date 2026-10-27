@@ -47,7 +47,7 @@ fun deviceKey(app: EmuApplication, bundle: KnowledgeBundle): DeviceKey {
         bundle.devices.firstOrNull { it.id == id }?.let { return DeviceKey(it.id, it.chipFamily) }
     }
     val m = DeviceDetector.match(DeviceDetector.readDevice(app), bundle)
-    if (m.profile == null) Detection.deviceProfile(app, bundle)?.let { return DeviceKey(it.id, it.chipFamily) }
+    if (m.matchKind != com.ramrom.emumanager.knowledge.MatchKind.MODEL) Detection.deviceProfile(app, bundle)?.let { return DeviceKey(it.id, m.chipFamily?.id ?: it.chipFamily) }
     return DeviceKey(m.profile?.id, m.chipFamily?.id ?: "generic")
 }
 

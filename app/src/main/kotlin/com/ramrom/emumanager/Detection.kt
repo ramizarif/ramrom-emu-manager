@@ -39,9 +39,12 @@ object Detection {
     fun setChosenDevice(context: Context, id: String?) { context.getSharedPreferences("device", Context.MODE_PRIVATE).edit().putString("chosen", id).apply() }
 
     /** The device profile to use: the detected model, else the one the user chose. */
-    fun deviceProfile(context: Context, bundle: com.ramrom.emumanager.knowledge.KnowledgeBundle): com.ramrom.emumanager.knowledge.DeviceProfile? =
-        DeviceDetector.match(DeviceDetector.readDevice(context), bundle).profile
-            ?: chosenDeviceId(context)?.let { id -> bundle.devices.firstOrNull { it.id == id } }
+    fun deviceProfile(context: Context, bundle: com.ramrom.emumanager.knowledge.KnowledgeBundle): com.ramrom.emumanager.knowledge.DeviceProfile? {
+        val m = DeviceDetector.match(DeviceDetector.readDevice(context), bundle)
+        // Without a model match the profile is only the generic fallback, so the user's pick wins.
+        if (m.matchKind == MatchKind.MODEL) return m.profile
+        return chosenDeviceId(context)?.let { id -> bundle.devices.firstOrNull { it.id == id } } ?: m.profile
+    }
 
     fun tileColor(i: Int) = tileColors[i % tileColors.size]
 

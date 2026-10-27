@@ -89,8 +89,8 @@ pick an alternative for any system:
 **How apps get installed:**
 - **Automatically**, from the developer's own GitHub or Forgejo releases: Eden, Citron, Azahar,
   melonDS, Vita3K, Cemu, GameNative, Winlator, Cocoon and iiSU.
-- **Through the official page:** the app opens the download page for RetroArch, DuckStation,
-  PPSSPP and Dolphin, and the Play Store for RetroHrai!.
+- **Through the official page:** the app opens the download page for RetroArch, PPSSPP and
+  Dolphin, and the Play Store for DuckStation and RetroHrai!.
 - **You get it yourself:** ES-DE (paid) and NetherSX2. The app never downloads, hosts or links these.
 
 **Devices:**
@@ -106,7 +106,10 @@ pick an alternative for any system:
 The app isn't on the Play Store. Download it from this repository:
 
 - **[Releases](../../releases):** download the latest `RamROM-Emu-Manager-<version>.apk` and open
-  it. The first time, Android asks you to allow installs from your browser or file manager.
+  it.
+  - Chrome warns that the file "might be harmful". It says this about every APK from outside the
+    Play Store, so tap *Download anyway*.
+  - The first time, Android asks you to allow installs from your browser or file manager.
 - **[Obtainium](https://github.com/ImranR98/Obtainium)** (recommended, because it gets you updates):
   1. Tap *Add app*.
   2. Paste this repository's URL.

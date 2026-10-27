@@ -16,6 +16,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 
@@ -35,7 +37,7 @@ class ImportService : Service() {
 
     private suspend fun follow() {
         val nm = getSystemService(NotificationManager::class.java)
-        (application as EmuApplication).imports.job.filterNotNull().collect { j ->
+        (application as EmuApplication).imports.job.filterNotNull().conflate().collect { j ->
             if (j.finished) {
                 val done = j.count(JobItem.State.Done)
                 val failed = j.count(JobItem.State.Failed)
@@ -46,6 +48,8 @@ class ImportService : Service() {
             } else {
                 val at = j.items.count { it.state != JobItem.State.Waiting && it.state != JobItem.State.Working } + 1
                 nm.notify(ID, notification("Importing games", "$at of ${j.items.size}  ·  ${j.items.firstOrNull { it.state == JobItem.State.Working }?.title.orEmpty()}", j.progress, true))
+                // Android drops a package's notifications past a few a second; conflate keeps the latest job.
+                delay(1000)
             }
         }
     }

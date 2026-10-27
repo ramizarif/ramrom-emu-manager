@@ -17,8 +17,12 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
@@ -42,18 +46,25 @@ class SetupRunService : Service() {
     private suspend fun follow() {
         val runs = (application as EmuApplication).runs
         val nm = getSystemService(NotificationManager::class.java)
-        runs.active.flatMapLatest { it?.runner?.state ?: emptyFlow() }.collect { s ->
+        runs.active.flatMapLatest { it?.runner?.state ?: emptyFlow() }.map { s ->
             val (title, text) = when {
                 s.isComplete -> "Setup done" to "Open to see the health check"
                 s.needsYouCount > 0 && s.runningCount == 0 -> "Your turn" to "${s.needsYouCount} thing${if (s.needsYouCount == 1) "" else "s"} need you"
                 s.isPaused -> "Setup paused" to null
                 else -> "Setting up" to "${s.doneCount} of ${s.stepProgress.size} done"
             }
-            nm.notify(ID, notification(title, text, s.overallProgress))
+            Shown(title, text, (s.overallProgress * 100).toInt(), s.isRunning)
+        }.distinctUntilChanged().conflate().collect { n ->
+            nm.notify(ID, notification(n.title, n.text, n.percent / 100f))
             // Nothing left that moves on its own: the process can rest; the run file remembers.
-            if (!s.isRunning) { stopForeground(STOP_FOREGROUND_DETACH); stopSelf() }
+            if (!n.running) { stopForeground(STOP_FOREGROUND_DETACH); stopSelf() }
+            // Android drops a package's notifications past a few a second. Download progress comes
+            // much faster; conflate keeps the latest, so the last state still shows.
+            delay(1000)
         }
     }
+
+    private data class Shown(val title: String, val text: String?, val percent: Int, val running: Boolean)
 
     private fun notification(title: String, text: String?, progress: Float): Notification {
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
