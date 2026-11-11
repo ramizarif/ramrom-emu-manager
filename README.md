@@ -190,6 +190,7 @@ problem*.
 
 **Questions, or want to say how it went?** Use [Discussions](../../discussions). The
 [beta feedback thread](../../discussions/1) is the best place to tell us how setup went on your device.
+*Settings › Send feedback* in the app opens it too.
 
 ## Build it yourself
 

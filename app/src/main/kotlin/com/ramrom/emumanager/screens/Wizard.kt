@@ -130,13 +130,20 @@ fun WizardScreen(
                 listOfNotNull(
                     "${state.doneCount} of ${rows.size} done",
                     rows.count { it.status == StepRunStatus.Skipped }.takeIf { it > 0 }?.let { "$it skipped" },
-                    if (!state.isComplete && minutes > 0) "about $minutes min left" else null,
+                    if (!state.isComplete && state.isRunning && minutes > 0) "about $minutes min left" else null,
                 ).joinToString("  ·  "),
                 style = EmuType.Hint,
             )
             if (!state.isComplete && state.isRunning) BasicText("Keeps running if you leave this screen.", style = EmuType.Hint.copy(color = EmuColors.InkFaint))
             Spacer(Modifier.height(14.dp))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (state.isComplete || (!state.isRunning && nextYours == null)) {
+                    val context = androidx.compose.ui.platform.LocalContext.current
+                    ListRow("How did setup go?", detail = "Tell us in the beta thread on GitHub. It takes a minute.", onClick = { openFeedback(context) }) {
+                        BasicText("›", style = EmuType.Body)
+                    }
+                    Spacer(Modifier.height(4.dp))
+                }
                 if (needs.isNotEmpty()) {
                     SectionLabel("Needs you", needs.size)
                     needs.forEach { r -> StepRow(r, onClick = { if (r.status is StepRunStatus.Failed) sheetFor = r else onOpenStep(r.stepId) }) }

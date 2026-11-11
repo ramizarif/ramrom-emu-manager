@@ -151,7 +151,7 @@ private fun ColumnScope.HomeBody(h: HomeStatus, onHealth: () -> Unit, onSetUpMor
     else Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Buttons() }
 }
 
-private enum class SettingsPane(val title: String) { Device("Device"), Access("Access"), Updates("Updates"), Notifications("Notifications"), Report("Report a problem"), History("Change history"), About("About") }
+private enum class SettingsPane(val title: String) { Device("Device"), Access("Access"), Updates("Updates"), Notifications("Notifications"), Report("Report a problem"), Feedback("Send feedback"), History("Change history"), About("About") }
 
 /** S38 skeleton: sections on the left, the chosen one on the right (Wide); elsewhere a pane replaces the list. */
 @Composable
@@ -180,6 +180,11 @@ private fun ColumnScope.SettingsBody(
         SettingsPane.Report -> {
             BasicText("Save a report and send it along with what went wrong. It has the app's log, your device model and Android version, your setup's health and which apps are installed. Game file names are left out. Nothing is sent by the app itself.", style = EmuType.Body)
             EmuButton("Save a report", onSaveReport, small = true)
+        }
+        SettingsPane.Feedback -> {
+            val context = androidx.compose.ui.platform.LocalContext.current
+            BasicText("Tell us how setup went on your device, what confused you, or what you'd like next. This opens the beta feedback thread on GitHub in your browser.", style = EmuType.Body)
+            EmuButton("Open the feedback thread", { openFeedback(context) }, small = true)
         }
         else -> Unit
     }
